@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Beginner - เกมความรู้เบื้องต้นเกี่ยวกับธุรกิจ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .animate-pop { animation: pop 0.3s ease-in-out; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        /* Custom Theme Colors */
+        .bg-biz-blue { background-color: #2563eb; } /* Primary Blue */
+        .bg-biz-yellow { background-color: #fbbf24; } /* Primary Yellow */
+        .bg-biz-green { background-color: #22c55e; } /* Primary Green */
+        .text-biz-blue { color: #1d4ed8; }
+        
+        /* Interactive Elements */
+        .btn-option {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-option:active {
+            transform: scale(0.95);
+        }
+        .btn-option:hover {
+            filter: brightness(1.1);
+        }
+
+        /* Confetti effect (simplified CSS version) */
+        .star {
+            position: absolute;
+            font-size: 24px;
+            animation: pop 0.5s ease-out forwards;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            border-radius: 999px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #22c55e;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen flex flex-col">
+
+    <header class="bg-biz-blue text-white p-3 shadow-md z-10 sticky top-0">
+        <div class="max-w-4xl mx-auto flex justify-between items-center text-sm md:text-base font-semibold">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">👩‍💼</span>
+                <span id="player-level" class="hidden md:inline">Level 1 : มือใหม่</span>
+            </div>
+            <div class="flex gap-3 md:gap-6">
+                <div class="flex items-center gap-1 animate-pop" id="hp-container">
+                    <span>❤️</span> <span id="ui-hp">3</span>
+                </div>
+                <div class="flex items-center gap-1 text-yellow-300">
+                    <span>💰</span> <span id="ui-coins">0</span>
+                </div>
+                <div class="flex items-center gap-1 text-green-300">
+                    <span>📈</span> <span id="ui-score">0</span> XP
+                </div>
+            </div>
+        </div>
+        <div class="max-w-4xl mx-auto mt-2">
+            <div class="progress-container">
+                <div id="ui-progress" class="progress-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow relative overflow-y-auto pb-20">
+        <div class="max-w-4xl mx-auto p-4 h-full">
+
+            <!-- SCREEN: Home -->
+            <div id="screen-home" class="screen active h-full flex flex-col justify-center items-center text-center">
+                <div class="text-6xl mb-4 animate-float">🏢💼📈</div>
+                <h1 class="text-3xl md:text-5xl font-bold text-biz-blue mb-2">Business Beginner</h1>
+                <p class="text-gray-600 mb-8 md:text-lg">เส้นทางสู่การเป็นผู้ประกอบการมือใหม่ เริ่มต้นที่นี่!</p>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg border-2 border-yellow-400 max-w-md w-full mb-8">
+                    <h2 class="text-xl font-bold mb-4 text-center">เป้าหมายของคุณ</h2>
+                    <ul class="text-left space-y-2 text-sm md:text-base">
+                        <li>✅ เรียนรู้พื้นฐานธุรกิจ 5 ด่าน</li>
+                        <li>✅ สะสมเหรียญและค่าประสบการณ์ (XP)</li>
+                        <li>✅ ผ่านบททดสอบ Final Boss เพื่อรับใบประกาศนียบัตร</li>
+                    </ul>
+                </div>
+
+                <button onclick="startGame()" class="bg-biz-yellow text-blue-900 font-bold text-xl px-8 py-4 rounded-full shadow-[0_4px_0_#ca8a04] hover:mt-1 hover:shadow-[0_3px_0_#ca8a04] active:mt-2 active:shadow-none transition-all">
+                    เริ่มสร้างธุรกิจเลย! 🚀
+                </button>
+            </div>
+
+            <!-- SCREEN: Map (Stage Selection) -->
+            <div id="screen-map" class="screen">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-biz-blue">แผนที่ธุรกิจ (Map)</h2>
+                    <button onclick="showScreen('screen-home')" class="text-sm bg-gray-200 px-3 py-1 rounded-lg">🏠 กลับหน้าแรก</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="map-container">
+                    <!-- Stages will be generated here by JS -->
+                </div>
+            </div>
+
+            <!-- SCREEN: Stage Container (Dynamic Content) -->
+            <div id="screen-stage" class="screen bg-white rounded-2xl shadow-xl p-6 border-t-4 border-biz-blue">
+                <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-gray-100">
+                    <h2 id="stage-title" class="text-xl md:text-2xl font-bold text-gray-800">Title</h2>
+                    <span id="stage-badge" class="text-2xl"></span>
+                </div>
+                
+                <div id="stage-content" class="min-h-[300px]">
+                    <!-- Question / Interactive element will be injected here -->
+                </div>
+            </div>
+
+            <!-- SCREEN: Certificate (Final Result) -->
+            <div id="screen-certificate" class="screen h-full flex flex-col justify-center items-center">
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border-4 border-yellow-400 text-center max-w-lg w-full relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-4 bg-gradient-to-r from-yellow-400 via-yellow-200 to-yellow-400"></div>
+                    <h2 class="text-3xl font-bold text-biz-blue mb-2 mt-4">ใบประกาศนียบัตร</h2>
+                    <p class="text-gray-500 mb-6">ขอมอบเพื่อแสดงว่า</p>
+                    <div class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-dashed border-gray-300 pb-2">ผู้ประกอบการหน้าใหม่</div>
+                    <p class="mb-4 text-sm">ได้ผ่านการทดสอบ "ความรู้เบื้องต้นเกี่ยวกับธุรกิจ"</p>
+                    <div class="text-5xl mb-4">🏆</div>
+                    <p id="cert-score" class="font-bold text-xl text-green-600 mb-6">คะแนน: 0%</p>
+                    <button onclick="resetGame()" class="bg-gray-800 text-white px-6 py-2 rounded-full hover:bg-gray-700">เล่นใหม่อีกครั้ง</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-60 hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden transform scale-95 transition-transform duration-300" id="feedback-box">
+            <!-- Header area depending on Correct/Wrong -->
+            <div id="feedback-header" class="p-4 text-center font-bold text-2xl text-white">
+                Result
+            </div>
+            
+            <div class="p-6">
+                <div class="flex gap-4 items-start mb-4">
+                    <div class="text-5xl bg-gray-100 rounded-full p-2">👩‍💼</div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg mb-1">ที่ปรึกษาธุรกิจ (AI)</h3>
+                        <p id="feedback-reason" class="text-gray-700 text-sm md:text-base leading-relaxed">
+                            Reasoning goes here...
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg mb-6">
+                    <p class="text-xs font-bold text-blue-800 mb-1">💡 ตัวอย่างในชีวิตจริง:</p>
+                    <p id="feedback-example" class="text-sm text-blue-900">Example goes here...</p>
+                </div>
+
+                <button id="btn-next-step" class="w-full py-3 rounded-xl font-bold text-white text-lg shadow-md transition-colors">
+                    ทำต่อไป ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURES --- //
+
+        // Stage 1: ความหมาย (Quiz)
+        const stage1Data = [
+            {
+                q: "ข้อใดคือความหมายของ 'ธุรกิจ' ที่ถูกต้องที่สุด?",
+                options: [
+                    "การทำกิจกรรมเพื่อสังคมโดยไม่หวังสิ่งตอบแทน",
+                    "การดำเนินกิจกรรมผลิตและจำหน่ายสินค้า/บริการ เพื่อมุ่งหวังกำไร",
+                    "การรวมกลุ่มคนเพื่อการพักผ่อนหย่อนใจ",
+                    "การนำเงินไปฝากธนาคารเพื่อรับดอกเบี้ย"
+                ],
+                correct: 1,
+                reason: "ธุรกิจ (Business) คือกิจกรรมทางเศรษฐกิจที่มีการผลิต ซื้อขาย หรือแลกเปลี่ยนสินค้าและบริการ โดยมี 'กำไร' เป็นแรงจูงใจหลัก",
+                example: "เช่น ร้านขายข้าวแกงหน้าปากซอย ลงทุนซื้อวัตถุดิบมาทำอาหารขาย เพื่อให้ได้เงิน(กำไร)กลับมาเลี้ยงชีพ"
+            },
+            {
+                q: "ข้อใด ไม่ใช่ วัตถุประสงค์หลักของการทำธุรกิจ?",
+                options: [
+                    "เพื่อแสวงหากำไร (Profit)",
+                    "เพื่อความอยู่รอดของกิจการ (Survival)",
+                    "เพื่อความเจริญเติบโต (Growth)",
+                    "เพื่อผูกขาดการค้าและทำลายคู่แข่ง (Monopoly)"
+                ],
+                correct: 3,
+                reason: "การทำลายคู่แข่งไม่ใช่เป้าหมายที่แท้จริงของธุรกิจ ธุรกิจที่ดีมุ่งเน้นกำไร การเติบโต และความรับผิดชอบต่อสังคม",
+                example: "บริษัทใหญ่ๆ แม้จะแข่งขันกัน แต่เป้าหมายหลักคือทำสินค้าให้ตอบโจทย์ลูกค้าที่สุด เพื่อให้กิจการเติบโตอย่างยั่งยืน"
+            }
+        ];
+
+        // Stage 2: ความสำคัญ (Scenario)
+        const stage2Data = [
+            {
+                scenario: "🌍 สถานการณ์: สมมติว่าวันพรุ่งนี้ 'ธุรกิจทั้งหมดบนโลกหยุดชะงัก' ไม่มีร้านค้า ไม่มีโรงงาน ไม่มีธนาคาร คุณคิดว่าจะเกิดผลกระทบอะไรขึ้นเป็นอันดับแรก?",
+                options: [
+                    {
+                        text: "A) ทุกคนจะรวยขึ้นเพราะไม่ต้องใช้เงินซื้อของ",
+                        isCorrect: false,
+                        reason: "ผิดครับ การไม่มีร้านค้าหมายถึงเราไม่สามารถหาซื้อของจำเป็นได้ เงินที่มีอยู่จะไร้ค่าเพราะไม่มีที่ให้ใช้จ่าย",
+                        example: "เหมือนตอนเกิดวิกฤตภัยพิบัติ ที่แม้มีเงินก็หาซื้ออาหารหรือยารักษาโรคไม่ได้"
+                    },
+                    {
+                        text: "B) มาตรฐานการครองชีพของมนุษย์จะลดลงอย่างรวดเร็ว",
+                        isCorrect: true,
+                        reason: "ถูกต้อง! ธุรกิจเป็นผู้ผลิตสินค้าและบริการที่ตอบสนองความต้องการพื้นฐาน (อาหาร, ยา, ที่อยู่อาศัย) หากไม่มีธุรกิจ เราต้องทำทุกอย่างเองซึ่งเป็นไปไม่ได้ในยุคปัจจุบัน",
+                        example: "ถ้าไม่มีธุรกิจน้ำประปาหรือไฟฟ้า เราต้องไปตักน้ำเองและจุดเทียน ซึ่งทำให้ชีวิตลำบากขึ้นมาก"
+                    },
+                    {
+                        text: "C) รัฐบาลจะสามารถแจกของฟรีให้ทุกคนได้ตลอดไป",
+                        isCorrect: false,
+                        reason: "ผิดครับ รัฐบาลมีรายได้หลักจากการเก็บภาษีจาก 'ธุรกิจ' และ 'พนักงาน' หากไม่มีธุรกิจ รัฐก็จะไม่มีงบประมาณ",
+                        example: "เงินอุดหนุนหรือสวัสดิการของรัฐ มาจากภาษีของบริษัทและประชาชนที่ทำงานในธุรกิจต่างๆ"
+                    }
+                ]
+            }
+        ];
+
+        // Stage 3: ประเภทธุรกิจ (Classification)
+        // Mechanics: Show item -> Select Category
+        const stage3Data = [
+            { item: "🏭 โรงงานผลิตรถยนต์", type: "production", name: "ธุรกิจการผลิต" },
+            { item: "☕ ร้านกาแฟ", type: "service", name: "ธุรกิจการบริการ" },
+            { item: "🛒 ร้านสะดวกซื้อ", type: "commerce", name: "ธุรกิจการค้า" },
+            { item: "💇‍♀️ ร้านตัดผม", type: "service", name: "ธุรกิจการบริการ" },
+            { item: "🌾 ฟาร์มปลูกผักออร์แกนิก", type: "production", name: "ธุรกิจการผลิต" }
+        ];
+
+        // Stage 4: องค์ประกอบ (Puzzle / Matching context)
+        // Mechanics: Fill in the blank with 5M's
+        const stage4Data = [
+            { desc: "เงินที่ใช้ลงทุน ซื้อเครื่องจักร และจ่ายค่าจ้าง เรียกว่า...", answer: "Money (เงินทุน)", wrong: ["Man (คน)", "Material (วัตถุดิบ)"] },
+            { desc: "พนักงาน กรรมกร และผู้บริหาร ที่ใช้แรงงานและความคิด เรียกว่า...", answer: "Man (คน)", wrong: ["Management (การจัดการ)", "Machine (เครื่องจักร)"] },
+            { desc: "สิ่งของที่นำมาแปรรูปเป็นสินค้า เช่น แป้ง น้ำตาล ไม้ เรียกว่า...", answer: "Material (วัตถุดิบ)", wrong: ["Money (เงินทุน)", "Machine (เครื่องจักร)"] },
+            { desc: "กระบวนการวางแผน สั่งการ และควบคุมให้งานสำเร็จ เรียกว่า...", answer: "Management (การจัดการ)", wrong: ["Man (คน)", "Material (วัตถุดิบ)"] }
+        ];
+
+        // Stage 5: Simulation
+        const stage5Data = {
+            budget: 10000,
+            setup: "คุณมีเงินทุนเริ่มต้น 10,000 บาท คุณตัดสินใจเปิด 'ร้านขายเครื่องดื่ม' 🥤",
+            event: "⚠️ ข่าวร้าย! ช่วงนี้มะนาวขาดตลาด ทำให้ต้นทุน 'ชามะนาว' ซึ่งเป็นเมนูขายดีพุ่งสูงขึ้นมาก คุณจะตัดสินใจอย่างไร?",
+            choices: [
+                {
+                    text: "ขึ้นราคาชามะนาว 2 เท่าทันที!",
+                    result: "bad",
+                    reason: "ลูกค้าตกใจกับราคาที่ขึ้นกะทันหัน ทำให้ยอดขายตกฮวบ ลูกค้าหนีไปร้านคู่แข่ง",
+                    example: "การตั้งราคาต้องคำนึงถึงความเต็มใจจ่ายของลูกค้า (Willingness to pay) ด้วย",
+                    coins: -2000
+                },
+                {
+                    text: "ยอมแบกรับต้นทุน กำไรน้อยลง แต่รักษาฐานลูกค้าไว้",
+                    result: "good",
+                    reason: "การรักษาฐานลูกค้าในระยะสั้นแม้ต้นทุนสูง ช่วยสร้างความภักดีต่อแบรนด์ (Brand Loyalty) เมื่อราคามะนาวลง คุณจะได้ใจลูกค้า",
+                    example: "ร้านอาหารหลายแห่งยอมกำไรน้อยลงช่วงของแพง เพื่อไม่ให้ลูกค้าประจำหนีหาย",
+                    coins: +3000
+                },
+                {
+                    text: "จัดโปรโมชั่นโปรโมท 'ชาเย็น' แทนชามะนาว",
+                    result: "excellent",
+                    reason: "เป็นการแก้ปัญหาที่ชาญฉลาด (Management)! ใช้สินค้าทดแทน (Substitute Goods) เพื่อเบี่ยงเบนความต้องการและรักษาผลกำไร",
+                    example: "เมื่อหมูแพง ร้านอาหารอาจจัดโปรโมชั่นเมนูไก่หรือปลาแทน เพื่อควบคุมต้นทุน",
+                    coins: +5000
+                }
+            ]
+        };
+
+        // Final Boss (Mixed Quiz - Mocking 5 for brevity, easily extendable)
+        const finalBossData = [
+            { q: "วัตถุประสงค์หลักที่แท้จริงของการทำธุรกิจคืออะไร?", options: ["จ่ายภาษีให้รัฐ", "ทำลายคู่แข่ง", "แสวงหากำไร", "สร้างภาพลักษณ์"], correct: 2 },
+            { q: "ร้านซักรีด จัดอยู่ในธุรกิจประเภทใด?", options: ["การผลิต", "การค้า", "การบริการ", "การเกษตร"], correct: 2 },
+            { q: "ข้อใดคือองค์ประกอบ 'Man' ในธุรกิจ?", options: ["เครื่องสูบน้ำ", "เงินกู้ธนาคาร", "วัตถุดิบ", "พนักงานบัญชี"], correct: 3 },
+            { q: "ถ้าไม่มีธุรกิจจะเกิดอะไรขึ้น?", options: ["คนรวยขึ้น", "หาสินค้าอุปโภคบริโภคไม่ได้", "รัฐบาลมีเงินมากขึ้น", "สิ่งแวดล้อมดีขึ้น 100%"], correct: 1 },
+            { q: "ธุรกิจประเภทใดที่ทำหน้าที่เป็น 'คนกลาง' ซื้อมาขายไป?", options: ["ธุรกิจการค้า (พาณิชยกรรม)", "ธุรกิจการผลิต", "ธุรกิจการบริการ", "ธุรกิจสกัดวัตถุดิบ"], correct: 0 }
+        ];
+
+        let gameState = {
+            score: 0,
+            coins: 0,
+            hp: 3,
+            maxHp: 3,
+            currentStage: 1, // Determines which stages are unlocked on map
+            activeStageIndex: 0, // Used internally within a stage loop
+            completedStages: []
+        };
+
+        // DOM Elements
+        const elHp = document.getElementById('ui-hp');
+        const elCoins = document.getElementById('ui-coins');
+        const elScore = document.getElementById('ui-score');
+        const elProgress = document.getElementById('ui-progress');
+        const elLevel = document.getElementById('player-level');
+        const hpContainer = document.getElementById('hp-container');
+
+        // Stages Meta Data
+        const stagesMeta = [
+            { id: 1, title: "ด่าน 1: ธุรกิจคืออะไร?", icon: "💡", type: "quiz" },
+            { id: 2, title: "ด่าน 2: ความสำคัญของธุรกิจ", icon: "🌍", type: "scenario" },
+            { id: 3, title: "ด่าน 3: ประเภทธุรกิจ", icon: "📦", type: "classification" },
+            { id: 4, title: "ด่าน 4: องค์ประกอบ (5M's)", icon: "⚙️", type: "puzzle" },
+            { id: 5, title: "ด่าน 5: Mission Challenge", icon: "🏪", type: "simulation" },
+            { id: 6, title: "Final Boss", icon: "👑", type: "boss" }
+        ];
+
+        
+        function updateUI() {
+            elHp.innerText = gameState.hp;
+            elCoins.innerText = gameState.coins;
+            elScore.innerText = gameState.score;
+            
+            // Calculate Level
+            let level = 1;
+            let title = "มือใหม่";
+            if (gameState.score > 200) { level = 2; title = "พ่อค้าฝึกหัด"; }
+            if (gameState.score > 400) { level = 3; title = "ผู้จัดการ"; }
+            if (gameState.score > 700) { level = 4; title = "เถ้าแก่"; }
+            if (gameState.score > 1000) { level = 5; title = "CEO"; }
+            
+            elLevel.innerText = `Level ${level} : ${title}`;
+
+            // Progress Bar (Total 6 stages)
+            let progressPct = (gameState.completedStages.length / 6) * 100;
+            elProgress.style.width = `${progressPct}%`;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if(screenId === 'screen-map') renderMap();
+        }
+
+        function startGame() {
+            // Reset state for new game
+            gameState = { score: 0, coins: 0, hp: 3, maxHp: 3, currentStage: 1, activeStageIndex: 0, completedStages: [] };
+            updateUI();
+            showScreen('screen-map');
+        }
+
+        function reduceHP() {
+            gameState.hp--;
+            updateUI();
+            hpContainer.classList.remove('animate-pop');
+            void hpContainer.offsetWidth; // trigger reflow
+            hpContainer.classList.add('animate-shake', 'text-red-500');
+            setTimeout(() => hpContainer.classList.remove('animate-shake', 'text-red-500'), 500);
+
+            if (gameState.hp <= 0) {
+                setTimeout(() => {
+                    alert("💔 พลังชีวิตหมด! กลับไปพักผ่อนแล้วเริ่มใหม่นะ");
+                    startGame();
+                }, 500);
+                return true; // dead
+            }
+            return false; // alive
+        }
+
+        function addScore(points, coins) {
+            gameState.score += points;
+            gameState.coins += coins;
+            updateUI();
+        }
+
+        function renderMap() {
+            const container = document.getElementById('map-container');
+            container.innerHTML = '';
+            
+            stagesMeta.forEach(stage => {
+                const isUnlocked = stage.id <= gameState.currentStage;
+                const isCompleted = gameState.completedStages.includes(stage.id);
+                
+                let btnClass = isUnlocked 
+                    ? "bg-white border-2 border-biz-blue hover:bg-blue-50 shadow-md transform hover:-translate-y-1 transition-all cursor-pointer" 
+                    : "bg-gray-100 border-2 border-gray-300 opacity-60 cursor-not-allowed";
+                
+                if (isCompleted) {
+                    btnClass = "bg-green-50 border-2 border-green-500 shadow-md";
+                }
+
+                if (stage.id === 6 && !isUnlocked) {
+                    btnClass += " border-red-300"; // Boss locked
+                }
+
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl flex items-center justify-between ${btnClass}`;
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="text-3xl ${!isUnlocked ? 'grayscale' : ''}">${stage.icon}</div>
+                        <div>
+                            <div class="font-bold ${isUnlocked ? 'text-gray-800' : 'text-gray-400'}">${stage.title}</div>
+                            <div class="text-xs ${isUnlocked ? 'text-biz-blue' : 'text-gray-400'}">
+                                ${isCompleted ? '✅ ผ่านแล้ว' : (isUnlocked ? '▶️ กดเพื่อเล่น' : '🔒 ล็อกอยู่')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (isUnlocked && !isCompleted) {
+                    div.onclick = () => loadStage(stage.id);
+                }
+
+                container.appendChild(div);
+            });
+        }
+
+        function loadStage(stageId) {
+            gameState.activeStageIndex = 0; // Reset index for sub-questions
+            const stageMeta = stagesMeta.find(s => s.id === stageId);
+            document.getElementById('stage-title').innerText = stageMeta.title;
+            document.getElementById('stage-badge').innerText = stageMeta.icon;
+            
+            showScreen('screen-stage');
+            
+            // Dispatch to specific renderer
+            switch(stageId) {
+                case 1: renderStage1(); break;
+                case 2: renderStage2(); break;
+                case 3: renderStage3(); break;
+                case 4: renderStage4(); break;
+                case 5: renderStage5(); break;
+                case 6: renderFinalBoss(); break;
+            }
+        }
+
+        function showFeedback(isCorrect, reason, example, onNext) {
+            const modal = document.getElementById('feedback-modal');
+            const box = document.getElementById('feedback-box');
+            const header = document.getElementById('feedback-header');
+            
+            if (isCorrect) {
+                header.className = "p-4 text-center font-bold text-2xl text-white bg-green-500";
+                header.innerText = "✅ ยอดเยี่ยมมาก!";
+                document.getElementById('btn-next-step').className = "w-full py-3 rounded-xl font-bold text-white text-lg shadow-md transition-colors bg-green-600 hover:bg-green-700";
+                document.getElementById('btn-next-step').innerText = "ทำต่อไป ➔";
+                createConfetti(); // Visual effect
+            } else {
+                header.className = "p-4 text-center font-bold text-2xl text-white bg-red-500";
+                header.innerText = "❌ ลองคิดดูใหม่นะ";
+                document.getElementById('btn-next-step').className = "w-full py-3 rounded-xl font-bold text-white text-lg shadow-md transition-colors bg-red-500 hover:bg-red-600";
+                document.getElementById('btn-next-step').innerText = "ลองอีกครั้ง ↺";
+            }
+
+            document.getElementById('feedback-reason').innerText = reason;
+            document.getElementById('feedback-example').innerText = example || "เรียนรู้จากข้อผิดพลาด เพื่อพัฒนาธุรกิจให้ดีขึ้น!";
+
+            modal.classList.remove('hidden');
+            
+            document.getElementById('btn-next-step').onclick = () => {
+                modal.classList.add('hidden');
+                if (onNext) onNext(isCorrect);
+            };
+        }
+
+        function createConfetti() {
+            for(let i=0; i<10; i++) {
+                let star = document.createElement('div');
+                star.className = 'star';
+                star.innerText = '⭐';
+                star.style.left = (Math.random() * 100) + '%';
+                star.style.top = (Math.random() * 50) + '%';
+                document.body.appendChild(star);
+                setTimeout(() => star.remove(), 500);
+            }
+        }
+
+        function stageComplete(stageId) {
+            if (!gameState.completedStages.includes(stageId)) {
+                gameState.completedStages.push(stageId);
+                gameState.currentStage = stageId + 1; // Unlock next
+            }
+            updateUI();
+            alert(`🎉 ยินดีด้วย! ผ่านด่าน ${stageId} แล้ว รับไปเลย +50 XP, +20 💰`);
+            addScore(50, 20);
+            showScreen('screen-map');
+        }
+
+        function renderStage1() {
+            const content = document.getElementById('stage-content');
+            const data = stage1Data[gameState.activeStageIndex];
+            
+            if (!data) {
+                stageComplete(1);
+                return;
+            }
+
+            let html = `
+                <div class="mb-6">
+                    <span class="text-sm font-bold text-biz-blue">ข้อ ${gameState.activeStageIndex + 1} / ${stage1Data.length}</span>
+                    <h3 class="text-lg md:text-xl font-bold mt-2">${data.q}</h3>
+                </div>
+                <div class="space-y-3">
+            `;
+
+            data.options.forEach((opt, index) => {
+                html += `
+                    <div onclick="handleStage1(${index})" class="btn-option bg-gray-50 border-2 border-gray-200 p-4 rounded-xl hover:border-biz-blue hover:bg-blue-50">
+                        ${opt}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function handleStage1(selectedIndex) {
+            const data = stage1Data[gameState.activeStageIndex];
+            const isCorrect = selectedIndex === data.correct;
+
+            showFeedback(isCorrect, data.reason, data.example, (correct) => {
+                if (correct) {
+                    addScore(20, 5);
+                    gameState.activeStageIndex++;
+                    renderStage1(); // Next question
+                } else {
+                    reduceHP();
+                }
+            });
+        }
+
+        function renderStage2() {
+            const content = document.getElementById('stage-content');
+            const data = stage2Data[0]; // Only 1 scenario for this demo
+            
+            let html = `
+                <div class="bg-blue-50 p-4 rounded-xl border-l-4 border-biz-blue mb-6">
+                    <h3 class="text-lg font-bold leading-relaxed">${data.scenario}</h3>
+                </div>
+                <div class="space-y-3">
+            `;
+
+            data.options.forEach((opt, index) => {
+                html += `
+                    <div onclick="handleStage2(${index})" class="btn-option bg-white border-2 border-gray-200 shadow-sm p-4 rounded-xl hover:border-biz-yellow hover:bg-yellow-50 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500">${String.fromCharCode(65+index)}</div>
+                        <div class="font-medium">${opt.text}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function handleStage2(selectedIndex) {
+            const opt = stage2Data[0].options[selectedIndex];
+            
+            showFeedback(opt.isCorrect, opt.reason, opt.example, (correct) => {
+                if (correct) {
+                    addScore(30, 10);
+                    stageComplete(2);
+                } else {
+                    reduceHP();
+                }
+            });
+        }
+
+        let s3_items_copy = [];
+        function renderStage3() {
+            if (gameState.activeStageIndex === 0) {
+                // Initialize shuffled array
+                s3_items_copy = [...stage3Data].sort(() => Math.random() - 0.5);
+            }
+
+            const content = document.getElementById('stage-content');
+            const data = s3_items_copy[gameState.activeStageIndex];
+
+            if (!data) {
+                stageComplete(3);
+                return;
+            }
+
+            content.innerHTML = `
+                <div class="text-center mb-6">
+                    <p class="text-gray-500 mb-2">จำแนกประเภทธุรกิจต่อไปนี้ให้ถูกต้อง</p>
+                    <div class="text-3xl md:text-5xl bg-gray-100 inline-block p-6 rounded-2xl shadow-inner border-2 border-dashed border-gray-300 animate-pop">
+                        ${data.item}
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="handleStage3('production')" class="btn-option bg-orange-100 border-2 border-orange-400 text-orange-800 font-bold p-4 rounded-xl shadow-sm">
+                        ⚙️ ธุรกิจการผลิต
+                    </button>
+                    <button onclick="handleStage3('commerce')" class="btn-option bg-blue-100 border-2 border-blue-400 text-blue-800 font-bold p-4 rounded-xl shadow-sm">
+                        🛒 ธุรกิจการค้า
+                    </button>
+                    <button onclick="handleStage3('service')" class="btn-option bg-pink-100 border-2 border-pink-400 text-pink-800 font-bold p-4 rounded-xl shadow-sm">
+                        💇‍♀️ ธุรกิจการบริการ
+                    </button>
+                </div>
+                <div class="text-center mt-4 text-sm text-gray-400">เหลืออีก ${s3_items_copy.length - gameState.activeStageIndex} ข้อ</div>
+            `;
+        }
+
+        function handleStage3(selectedType) {
+            const data = s3_items_copy[gameState.activeStageIndex];
+            const isCorrect = selectedType === data.type;
+
+            if (isCorrect) {
+                addScore(10, 2);
+                showFeedback(true, `ถูกต้อง! ${data.item} จัดเป็น ${data.name}`, `เพราะลักษณะของมันตรงกับเงื่อนไขของ${data.name}`, (correct) => {
+                    gameState.activeStageIndex++;
+                    renderStage3();
+                });
+            } else {
+                reduceHP();
+                showFeedback(false, `ยังไม่ใช่ครับ ${data.item} ไม่ได้อยู่ในหมวดหมู่นี้`, `ลองพิจารณาดูว่าธุรกิจนี้ เน้นการสร้างของใหม่(ผลิต), ซื้อมาขายไป(ค้า) หรืออำนวยความสะดวก(บริการ)`, null);
+            }
+        }
+
+        let s4_options = [];
+        function renderStage4() {
+            const content = document.getElementById('stage-content');
+            const data = stage4Data[gameState.activeStageIndex];
+
+            if (!data) {
+                stageComplete(4);
+                return;
+            }
+
+            // Prepare options (1 correct, 2 wrong)
+            s4_options = [data.answer, ...data.wrong].sort(() => Math.random() - 0.5);
+
+            let html = `
+                <div class="mb-8 p-6 bg-yellow-50 rounded-2xl border-2 border-yellow-200 text-center shadow-inner">
+                    <p class="text-gray-600 text-sm mb-2">องค์ประกอบ 5M's</p>
+                    <h3 class="text-xl md:text-2xl font-bold text-gray-800 leading-normal">
+                        "${data.desc}"
+                    </h3>
+                </div>
+                <p class="text-center text-sm font-bold text-gray-500 mb-4">เลือกคำตอบด้านล่างไปเติมในช่องว่าง</p>
+                <div class="flex flex-wrap justify-center gap-4">
+            `;
+
+            s4_options.forEach((opt, idx) => {
+                html += `
+                    <button onclick="handleStage4('${opt}')" class="btn-option bg-white border-2 border-gray-300 px-6 py-3 rounded-full font-bold text-gray-700 shadow-sm hover:border-biz-green hover:text-biz-green">
+                        ${opt}
+                    </button>
+                `;
+            });
+            
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function handleStage4(selectedOption) {
+            const data = stage4Data[gameState.activeStageIndex];
+            const isCorrect = selectedOption === data.answer;
+
+            if (isCorrect) {
+                addScore(15, 5);
+                showFeedback(true, `ถูกต้อง! ${data.answer} คือคำตอบที่ใช่`, `เป็นองค์ประกอบสำคัญในการขับเคลื่อนธุรกิจ`, (correct) => {
+                    gameState.activeStageIndex++;
+                    renderStage4();
+                });
+            } else {
+                reduceHP();
+                showFeedback(false, `ยังไม่ถูกต้อง`, `อ่านความหมายดีๆ อีกครั้ง ธุรกิจต้องการสิ่งนี้เพื่อนำมาใช้ในกระบวนการ`, null);
+            }
+        }
+
+        function renderStage5() {
+            const content = document.getElementById('stage-content');
+            const data = stage5Data;
+            
+            // First view: Setup & Event
+            let html = `
+                <div class="flex justify-between items-center bg-gray-800 text-white p-3 rounded-t-xl">
+                    <span>สถานการณ์จำลอง</span>
+                    <span class="text-yellow-400 font-bold">งบประมาณ: ฿${data.budget.toLocaleString()}</span>
+                </div>
+                <div class="border-2 border-gray-800 p-6 rounded-b-xl mb-6">
+                    <p class="mb-4 text-gray-600">${data.setup}</p>
+                    <div class="p-4 bg-red-50 border-l-4 border-red-500 text-red-900 font-bold mb-4">
+                        ${data.event}
+                    </div>
+                    <p class="text-sm font-bold text-gray-500 mb-2">เลือกการตัดสินใจของคุณ:</p>
+                    <div class="space-y-3">
+            `;
+
+            data.choices.forEach((choice, index) => {
+                html += `
+                    <button onclick="handleStage5(${index})" class="btn-option w-full text-left bg-white border-2 border-gray-200 p-4 rounded-xl hover:border-biz-blue hover:bg-blue-50">
+                        👉 ${choice.text}
+                    </button>
+                `;
+            });
+
+            html += `</div></div>`;
+            content.innerHTML = html;
+        }
+
+        function handleStage5(choiceIndex) {
+            const choice = stage5Data.choices[choiceIndex];
+            let isCorrect = (choice.result === "good" || choice.result === "excellent");
+            
+            showFeedback(isCorrect, choice.reason, choice.example, (correct) => {
+                if (correct) {
+                    addScore(50, choice.coins / 100); // simplify coins
+                    alert(`จบสถานการณ์! คุณได้รับบทเรียนทางธุรกิจที่ดี`);
+                    stageComplete(5);
+                } else {
+                    if(!reduceHP()) { // if still alive
+                        alert("การตัดสินใจทำให้ธุรกิจขาดทุน ลองพิจารณาทางเลือกอื่นดูใหม่นะ");
+                        renderStage5(); // reload
+                    }
+                }
+            });
+        }
+
+        let finalCorrectCount = 0;
+        function renderFinalBoss() {
+            if (gameState.activeStageIndex === 0) {
+                finalCorrectCount = 0; // Reset score
+            }
+
+            const content = document.getElementById('stage-content');
+            const data = finalBossData[gameState.activeStageIndex];
+
+            if (!data) {
+                finishGame();
+                return;
+            }
+
+            let html = `
+                <div class="mb-6">
+                    <span class="text-sm font-bold text-red-600 bg-red-100 px-2 py-1 rounded">Final Boss: ข้อ ${gameState.activeStageIndex + 1} / ${finalBossData.length}</span>
+                    <h3 class="text-lg md:text-xl font-bold mt-4">${data.q}</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            `;
+
+            data.options.forEach((opt, index) => {
+                html += `
+                    <button onclick="handleFinalBoss(${index})" class="btn-option text-left bg-white border-2 border-gray-200 p-4 rounded-xl hover:border-red-400 hover:bg-red-50">
+                        ${opt}
+                    </button>
+                `;
+            });
+            
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function handleFinalBoss(selectedIndex) {
+            const data = finalBossData[gameState.activeStageIndex];
+            const isCorrect = selectedIndex === data.correct;
+
+            if (isCorrect) {
+                finalCorrectCount++;
+                addScore(10, 0);
+            }
+
+            // For boss, no immediate explanation to keep flow fast, just next question
+            gameState.activeStageIndex++;
+            renderFinalBoss();
+        }
+
+        function finishGame() {
+            const percentage = (finalCorrectCount / finalBossData.length) * 100;
+            const certScore = document.getElementById('cert-score');
+            
+            if (percentage >= 80) {
+                certScore.innerText = `คะแนน: ${percentage}% (ผ่านเกณฑ์ 🎉)`;
+                certScore.className = "font-bold text-xl text-green-600 mb-6";
+                showScreen('screen-certificate');
+                createConfetti();
+                createConfetti(); // double confetti
+            } else {
+                alert(`คุณทำได้ ${percentage}% (ต้องได้ 80% ขึ้นไปถึงจะผ่าน)\nพยายามใหม่อีกครั้งนะ! เติมพลังแล้วลุยเลย`);
+                gameState.activeStageIndex = 0; // reset boss
+                gameState.hp = gameState.maxHp; // refill HP for boss retry
+                updateUI();
+                renderMap();
+                showScreen('screen-map');
+            }
+        }
+
+        function resetGame() {
+            if(confirm("ต้องการเริ่มเล่นใหม่ทั้งหมดหรือไม่?")) {
+                startGame();
+            }
+        }
+
+        // Set initial UI state
+        updateUI();
+
+    </script>
+</body>
+</html>
